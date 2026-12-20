@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- iOS Web App 全螢幕支援 (PWA 相容) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="桌面儀表板">
+    <meta name="format-detection" content="telephone=no">
+    <title>iPad mini 2 桌面儀表板</title>
+
+    <style>
+        /* =========================================================
+           針對 iOS 12 Safari 最佳化之純 CSS 樣式
+           不使用 Flexbox gap、aspect-ratio 等新屬性，改用傳統排版與顏色定義
+           ========================================================= */
+        * {
+            -webkit-box-sizing: border-box;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* 預設深色主題 (適合床頭鐘/桌鐘長期顯示，高對比低刺眼) */
+        body {
+            background-color: #0d1117;
+            color: #f0f6fc;
+            -webkit-transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* 日間淺色主題 */
+        body.light-theme {
+            background-color: #f2f4f8;
+            color: #1c2430;
+        }
+
+        /* 主容器：針對 iPad 橫放 (1024x768) 與直放 (768x1024) 設計 */
+        .app-wrapper {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 18px 20px 16px 20px;
+            /* iOS 全螢幕狀態列留白安全距離 */
+            padding-top: calc(18px + env(safe-area-inset-top, 0px));
+        }
+
+        /* 頂部工具列 */
+        .topbar {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            margin-bottom: 14px;
+            height: 38px;
+        }
+
+        .app-brand {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #8b949e;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        body.light-theme .app-brand {
+            color: #57606a;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #2ea043;
+            margin-right: 8px;
+        }
+
+        .topbar-actions {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        /* 通用按鈕樣式 */
+        .btn {
+            background-color: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 7px 13px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            -webkit-appearance: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-transition: background-color 0.15s ease, transform 0.1s ease;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn:active {
+            background-color: #30363d;
+            -webkit-transform: scale(0.97);
+            transform: scale(0.97);
+        }
+
+        body.light-theme .btn {
+            background-color: #ffffff;
+            color: #24292f;
+            border: 1px solid #d0d7de;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        body.light-theme .btn:active {
+            background-color: #eaeef2;
+        }
+
+        .topbar-actions .btn + .btn {
+            margin-left: 8px;
+        }
+
+        /* 主內容雙欄網格 (橫向 1024x768 預設左右雙欄) */
+        .dashboard-main {
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: horizontal;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: row;
+            flex-direction: row;
+            width: 100%;
+        }
+
+        .left-column {
+            width: 50%;
+            padding-right: 10px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+        }
+
+        .right-column {
+            width: 50%;
+            padding-left: 10px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+        }
+
+        /* 卡片共用樣式 */
+        .card {
+            background-color: #161b22;
+            border: 1px solid #262c36;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            -webkit-transition: background-color 0.3s ease, border-color 0.3s ease;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body.light-theme .card {
+            background-color: #ffffff;
+            border: 1px solid #e1e6eb;
+            box-shadow: 0 6px 18px rgba(27, 31, 36, 0.06);
+        }
+
+        /* ==================== 1. 時鐘與今日日期卡片 ==================== */
+        .clock-card {
+            margin-bottom: 18px;
+            text-align: center;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+            cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+        }
+
+        .today-date-row {
+            font-size: 22px;
+            font-weight: 600;
+            color: #58a6ff;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        body.light-theme .today-date-row {
+            color: #0969da;
+        }
+
+        .clock-time-wrapper {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: baseline;
+            -webkit-align-items: baseline;
+            align-items: baseline;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            margin: 6px 0;
+        }
+
+        .ampm-badge {
+            font-size: 20px;
+            font-weight: 700;
+            color: #8b949e;
+            margin-right: 10px;
+        }
+
+        body.light-theme .ampm-badge {
+            color: #57606a;
+        }
+
+        .clock-hm {
+            font-size: 126px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .clock-sec {
+            font-size: 54px;
+            font-weight: 600;
+            color: #8b949e;
+            margin-left: 6px;
+            font-variant-numeric: tabular-nums;
+            min-width: 52px;
+            text-align: left;
+        }
+
+        body.light-theme .clock-sec {
+            color: #6e7781;
+        }
+
+        .clock-hint {
+            font-size: 13px;
+            color: #6e7681;
+            margin-top: 10px;
+        }
+
+        body.light-theme .clock-hint {
+            color: #8c959f;
+        }
+
+        /* ==================== 2. 當地天氣卡片 ==================== */
+        .weather-card {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            min-height: 235px;
+        }
+
+        .weather-header {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .city-selector-group {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+            margin-right: 8px;
+        }
+
+        .city-select {
+            background-color: #21262d;
+            color: #f0f6fc;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 8px 28px 8px 12px;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            max-width: 210px;
+            /* 純 SVG 下拉箭頭 */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+
+        body.light-theme .city-select {
+            background-color: #f6f8fa;
+            color: #1c2430;
+            border-color: #d0d7de;
+        }
+
+        .weather-actions {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        .weather-actions .btn + .btn {
+            margin-left: 6px;
+        }
+
+        .btn-sm {
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+
+        .weather-body {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .weather-main-left {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        .weather-icon-box {
+            width: 66px;
+            height: 66px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            margin-right: 14px;
+            font-size: 50px;
+        }
+
+        .weather-temp-group {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+        }
+
+        .weather-temp {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .weather-desc {
+            font-size: 16px;
+            font-weight: 600;
+            color: #58a6ff;
+            margin-top: 4px;
+        }
+
+        body.light-theme .weather-desc {
+            color: #0969da;
+        }
+
+        .weather-details {
+            text-align: right;
+            font-size: 14px;
+            line-height: 1.75;
+            color: #c9d1d9;
+        }
+
+        body.light-theme .weather-details {
+            color: #424a53;
+        }
+
+        .weather-detail-item span {
+            font-weight: 700;
+            color: #f0f6fc;
+        }
+
+        body.light-theme .weather-detail-item span {
+            color: #1c2430;
+        }
+
+        .weather-footer {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6e7681;
+            border-top: 1px solid #21262d;
+            padding-top: 10px;
+            margin-top: 6px;
+        }
+
+        body.light-theme .weather-footer {
+            border-top-color: #eaeef2;
+            color: #8c959f;
+        }
+
+        /* ==================== 3. 互動月曆卡片 ==================== */
+        .calendar-card {
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+        }
+
+        .calendar-header {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .calendar-title {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .calendar-nav {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        .calendar-nav .btn + .btn {
+            margin-left: 6px;
+        }
+
+        .btn-nav {
+            min-width: 40px;
+            padding: 8px 12px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        /* 星期標題列 (使用傳統百分比寬度確保 iOS 12 100% 穩定) */
+        .weekdays-row {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            width: 100%;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 8px;
+        }
+
+        body.light-theme .weekdays-row {
+            border-bottom-color: #eaeef2;
+        }
+
+        .weekday-cell {
+            width: 14.2857%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #8b949e;
+        }
+
+        .weekday-cell.weekend-sun {
+            color: #ff7b72;
+        }
+
+        .weekday-cell.weekend-sat {
+            color: #58a6ff;
+        }
+
+        body.light-theme .weekday-cell.weekend-sun {
+            color: #cf222e;
+        }
+
+        body.light-theme .weekday-cell.weekend-sat {
+            color: #0969da;
+        }
+
+        /* 月曆日期網格 (固定 6 列 x 7 欄 = 42 格，版面切換月份時不會跳動) */
+        .calendar-grid {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            width: 100%;
+            -webkit-box-flex: 1;
+            -webkit-flex: 1;
+            flex: 1;
+        }
+
+        .day-cell-wrap {
+            width: 14.2857%;
+            padding: 3px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+        }
+
+        .day-cell {
+            width: 100%;
+            height: 52px;
+            border-radius: 12px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+            -webkit-transition: background-color 0.12s ease, border-color 0.12s ease;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
+        }
+
+        .day-cell:active {
+            background-color: #21262d;
+        }
+
+        body.light-theme .day-cell:active {
+            background-color: #eaeef2;
+        }
+
+        /* 非當月日期 */
+        .day-cell.other-month {
+            color: #484f58;
+            font-weight: 400;
+        }
+
+        body.light-theme .day-cell.other-month {
+            color: #afb8c1;
+        }
+
+        /* 週末文字顏色 */
+        .day-cell.is-sunday:not(.other-month):not(.is-today) {
+            color: #ff7b72;
+        }
+
+        .day-cell.is-saturday:not(.other-month):not(.is-today) {
+            color: #79c0ff;
+        }
+
+        body.light-theme .day-cell.is-sunday:not(.other-month):not(.is-today) {
+            color: #cf222e;
+        }
+
+        body.light-theme .day-cell.is-saturday:not(.other-month):not(.is-today) {
+            color: #0969da;
+        }
+
+        /* 「今天」醒目高亮標示 */
+        .day-cell.is-today {
+            background-color: #1f6feb;
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(31, 111, 235, 0.45);
+        }
+
+        body.light-theme .day-cell.is-today {
+            background-color: #0969da;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(9, 105, 218, 0.3);
+        }
+
+        .today-dot {
+            font-size: 10px;
+            line-height: 1;
+            margin-top: 2px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        /* 使用者點擊選取框 */
+        .day-cell.is-selected {
+            border-color: #f0883e;
+            background-color: rgba(240, 136, 62, 0.16);
+        }
+
+        .day-cell.is-today.is-selected {
+            border-color: #ffa657;
+            background-color: #1f6feb;
+        }
+
+        body.light-theme .day-cell.is-selected:not(.is-today) {
+            border-color: #d97706;
+            background-color: rgba(245, 158, 11, 0.14);
+        }
+
+        /* 月曆底部所選日期資訊列 */
+        .selected-info-bar {
+            margin-top: 12px;
+            padding: 12px 16px;
+            background-color: #0d1117;
+            border: 1px solid #262c36;
+            border-radius: 12px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+        }
+
+        body.light-theme .selected-info-bar {
+            background-color: #f6f8fa;
+            border-color: #d0d7de;
+        }
+
+        .selected-date-text {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .selected-diff-badge {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 20px;
+            background-color: rgba(88, 166, 255, 0.15);
+            color: #58a6ff;
+        }
+
+        body.light-theme .selected-diff-badge {
+            background-color: rgba(9, 105, 218, 0.12);
+            color: #0969da;
+        }
+
+        /* ==================== 直向排版 (iPad 直放 768x1024 與手機) ==================== */
+        @media screen and (max-width: 880px) {
+            .dashboard-main {
+                -webkit-box-orient: vertical;
+                -webkit-box-direction: normal;
+                -webkit-flex-direction: column;
+                flex-direction: column;
+            }
+
+            .left-column {
+                width: 100%;
+                padding-right: 0;
+                margin-bottom: 16px;
+            }
+
+            .right-column {
+                width: 100%;
+                padding-left: 0;
+            }
+
+            .clock-card {
+                padding: 20px 18px;
+                margin-bottom: 16px;
+            }
+
+            .clock-hm {
+                font-size: 114px;
+            }
+
+            .day-cell {
+                height: 50px;
+            }
+        }
+
+        /* 小螢幕手機微調 */
+        @media screen and (max-width: 520px) {
+            .app-wrapper {
+                padding: 12px;
+            }
+            .clock-hm {
+                font-size: 87px;
+            }
+            .clock-sec {
+                font-size: 39px;
+            }
+            .today-date-row {
+                font-size: 18px;
+            }
+            .weather-body {
+                -webkit-box-orient: vertical;
+                -webkit-box-direction: normal;
+                -webkit-flex-direction: column;
+                flex-direction: column;
+                -webkit-box-align: start;
+                -webkit-align-items: flex-start;
+                align-items: flex-start;
+            }
+            .weather-details {
+                text-align: left;
+                margin-top: 10px;
+            }
+            .day-cell {
+                height: 42px;
+                font-size: 16px;
+            }
+            .selected-info-bar {
+                -webkit-box-orient: vertical;
+                -webkit-box-direction: normal;
+                -webkit-flex-direction: column;
+                flex-direction: column;
+                -webkit-box-align: start;
+                -webkit-align-items: flex-start;
+                align-items: flex-start;
+            }
+            .selected-diff-badge {
+                margin-top: 6px;
+            }
+        }
+
+        /* 農曆小字置於國曆下方，不改變原本 42 格配置 */
+        .lunar-day { font-size: 11px; font-weight: 400; line-height: 1.15; margin-top: 3px; white-space: nowrap; color: #8b949e; }
+        .day-cell.is-today .lunar-day { color: #ffffff; }
+        .day-cell.other-month .lunar-day { opacity: 0.6; }
+        body.light-theme .lunar-day { color: #6e7781; }
+        body.light-theme .day-cell.is-today .lunar-day { color: #ffffff; }
+        .clock-time-wrapper { white-space: nowrap; }
+        .clock-hm { letter-spacing: -4px; }
+        @media screen and (min-width: 881px) and (max-width: 1100px) {
+            .clock-hm { font-size: 108px; }
+            .clock-sec { font-size: 46px; min-width: 0; }
+            .ampm-badge { font-size: 16px; margin-right: 5px; }
+        }
+        @media screen and (max-width: 520px) {
+            .clock-hm { font-size: 87px; }
+            .clock-sec { font-size: 39px; min-width: 0; margin-left: 2px; }
+            .ampm-badge { font-size: 14px; margin-right: 4px; }
+            .lunar-day { font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- 頂部狀態與控制列 -->
+        <header class="topbar">
+            <div class="app-brand">
+                <span class="status-dot"></span>
+                <span>智慧桌面儀表板</span>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" id="btnFormatToggle" class="btn">24 小時制</button>
+                <button type="button" id="btnThemeToggle" class="btn">☀️ 日間模式</button>
+            </div>
+        </header>
+
+        <!-- 主畫面雙欄區域 -->
+        <main class="dashboard-main">
+            <!-- 左欄：即時時鐘 + 當地天氣 -->
+            <section class="left-column">
+                <!-- 1. 即時數位時鐘與今日日期 -->
+                <div id="clockCard" class="card clock-card" title="點擊切換 12 / 24 小時制">
+                    <div id="todayDateDisplay" class="today-date-row">載入日期中...</div>
+                    <div class="clock-time-wrapper">
+                        <span id="clockAmPm" class="ampm-badge" style="display: none;">上午</span>
+                        <span id="clockHM" class="clock-hm">00:00</span>
+                        <span id="clockSec" class="clock-sec">:00</span>
+                    </div>
+                    <div class="clock-hint">點擊時鐘可切換 12 / 24 小時制</div>
+                </div>
+
+                <!-- 2. 當地天氣卡片 (免金鑰 Open-Meteo API) -->
+                <div class="card weather-card">
+                    <div class="weather-header">
+                        <div class="city-selector-group">
+                            <select id="citySelect" class="city-select" aria-label="選擇城市">
+                                <!-- 由 JavaScript 動態填入台灣主要城市與 GPS 選項 -->
+                            </select>
+                        </div>
+                        <div class="weather-actions">
+                            <button type="button" id="btnGpsLocate" class="btn btn-sm" title="使用 GPS 自動定位">📍 定位</button>
+                            <button type="button" id="btnRefreshWeather" class="btn btn-sm" title="立即更新天氣">↻ 更新</button>
+                        </div>
+                    </div>
+
+                    <div class="weather-body">
+                        <div class="weather-main-left">
+                            <div id="weatherIcon" class="weather-icon-box">⛅</div>
+                            <div class="weather-temp-group">
+                                <div id="weatherTemp" class="weather-temp">--°C</div>
+                                <div id="weatherDesc" class="weather-desc">載入天氣中...</div>
+                            </div>
+                        </div>
+                        <div class="weather-details">
+                            <div class="weather-detail-item">體感溫度：<span id="weatherFeelsLike">--°C</span></div>
+                            <div class="weather-detail-item">今日高低：<span id="weatherHighLow">--° / --°</span></div>
+                            <div class="weather-detail-item">降雨機率：<span id="weatherRainProb">--%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="weather-footer">
+                        <span id="weatherLocationLabel">地點：台北市北投區</span>
+                        <span id="weatherUpdateTime">更新時間：尚未更新</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右欄：互動式月曆 -->
+            <section class="right-column">
+                <div class="card calendar-card">
+                    <div>
+                        <div class="calendar-header">
+                            <div id="calendarMonthTitle" class="calendar-title">2026年 12月</div>
+                            <div class="calendar-nav">
+                                <button type="button" id="btnPrevMonth" class="btn btn-nav" aria-label="上個月">◀</button>
+                                <button type="button" id="btnGoToday" class="btn btn-sm">回到今天</button>
+                                <button type="button" id="btnNextMonth" class="btn btn-nav" aria-label="下個月">▶</button>
+                            </div>
+                        </div>
+
+                        <!-- 星期標題 (日 ~ 六) -->
+                        <div class="weekdays-row">
+                            <div class="weekday-cell weekend-sun">日</div>
+                            <div class="weekday-cell">一</div>
+                            <div class="weekday-cell">二</div>
+                            <div class="weekday-cell">三</div>
+                            <div class="weekday-cell">四</div>
+                            <div class="weekday-cell">五</div>
+                            <div class="weekday-cell weekend-sat">六</div>
+                        </div>
+
+                        <!-- 42 格日期網格 -->
+                        <div id="calendarGrid" class="calendar-grid"></div>
+                    </div>
+
+                    <!-- 點選日期資訊與距今天數 -->
+                    <div class="selected-info-bar">
+                        <div id="selectedDateText" class="selected-date-text">已選取：--</div>
+                        <div id="selectedDiffBadge" class="selected-diff-badge">今天</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        /* =====================================================================
+           針對 iOS 12.5.7 Safari 完全相容之原生 ES5 JavaScript
+           不使用 Optional Chaining (?.)、Nullish Coalescing (??)、fetch 等可能出錯的新語法
+           ===================================================================== */
+        (function () {
+            "use strict";
+
+
+            // iOS 12 Safari 支援的 Intl 中國曆，無需網路或額外套件。
+            var lunarFormatter = null;
+            try {
+                lunarFormatter = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { month: 'long', day: 'numeric' });
+                // 若瀏覽器不支援 chinese calendar，避免把國曆誤標成農曆。
+                if (lunarFormatter.resolvedOptions().calendar !== 'chinese') lunarFormatter = null;
+            } catch (e) { lunarFormatter = null; }
+            var LUNAR_DAYS = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+            function getLunarLabel(y, m, d) {
+                if (!lunarFormatter) return '';
+                try {
+                    var text = lunarFormatter.format(new Date(y, m, d, 12));
+                    // ICU 常見格式：「十一月12日」、「閏六月初一」或「十一月十二日」。
+                    var dayMatch = text.match(/(\d{1,2})日?$/);
+                    if (dayMatch) {
+                        var dayNumber = parseInt(dayMatch[1], 10);
+                        if (dayNumber >= 1 && dayNumber <= 30) {
+                            var monthText = text.substring(0, dayMatch.index).replace(/日$/, '');
+                            return dayNumber === 1 ? monthText + '初一' : LUNAR_DAYS[dayNumber - 1];
+                        }
+                    }
+                    return text.replace(/日$/, '');
+                } catch (e) { return ''; }
+            }
+            // 星期中文對照表
+            var WEEKDAY_NAMES = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+            // 內建台灣主要城市經緯度清單 (預設第一項為台北市北投區)
+            var PRESET_CITIES = [
+                { id: "beitou",   name: "台北市北投區", lat: 25.1324, lon: 121.5014 },
+                { id: "taipei",   name: "台北市",       lat: 25.0330, lon: 121.5654 },
+                { id: "newtaipei",name: "新北市",       lat: 25.0122, lon: 121.4654 },
+                { id: "keelung",  name: "基隆市",       lat: 25.1276, lon: 121.7392 },
+                { id: "taoyuan",  name: "桃園市",       lat: 24.9936, lon: 121.3010 },
+                { id: "hsinchu",  name: "新竹市",       lat: 24.8138, lon: 120.9675 },
+                { id: "miaoli",   name: "苗栗縣",       lat: 24.5602, lon: 120.8214 },
+                { id: "taichung", name: "台中市",       lat: 24.1477, lon: 120.6736 },
+                { id: "changhua", name: "彰化縣",       lat: 24.0756, lon: 120.5435 },
+                { id: "nantou",   name: "南投縣",       lat: 23.9157, lon: 120.6869 },
+                { id: "chiayi",   name: "嘉義市",       lat: 23.4801, lon: 120.4491 },
+                { id: "tainan",   name: "台南市",       lat: 22.9997, lon: 120.2270 },
+                { id: "kaohsiung",name: "高雄市",       lat: 22.6273, lon: 120.3014 },
+                { id: "pingtung", name: "屏東縣",       lat: 22.6761, lon: 120.4929 },
+                { id: "yilan",    name: "宜蘭縣",       lat: 24.7570, lon: 121.7533 },
+                { id: "hualien",  name: "花蓮縣",       lat: 23.9872, lon: 121.6016 },
+                { id: "taitung",  name: "台東縣",       lat: 22.7583, lon: 121.1444 }
+            ];
+
+            // 安全存取 localStorage (防止 iOS Safari 私密瀏覽模式拋出例外導致白畫面)
+            function safeGetStorage(key, defaultVal) {
+                try {
+                    var val = window.localStorage.getItem(key);
+                    return (val !== null && val !== undefined) ? val : defaultVal;
+                } catch (e) {
+                    return defaultVal;
+                }
+            }
+
+            function safeSetStorage(key, val) {
+                try {
+                    window.localStorage.setItem(key, val);
+                } catch (e) {
+                    // 忽略寫入失敗
+                }
+            }
+
+            // 數字補零工具 (取代 String.prototype.padStart)
+            function padZero(num) {
+                return num < 10 ? "0" + num : "" + num;
+            }
+
+            // 將 Date 轉為 YYYY-MM-DD 字串方便比對
+            function toDateKey(year, monthZeroBased, day) {
+                return year + "-" + padZero(monthZeroBased + 1) + "-" + padZero(day);
+            }
+
+            // 應用程式狀態
+            var nowInit = new Date();
+            var state = {
+                is24Hour: safeGetStorage("ipad_dash_24h", "true") !== "false",
+                isLightTheme: safeGetStorage("ipad_dash_theme", "dark") === "light",
+                // 月曆目前檢視的年與月 (0-11)
+                viewYear: nowInit.getFullYear(),
+                viewMonth: nowInit.getMonth(),
+                // 使用者選取的日期 (預設為今天)
+                selectedYear: nowInit.getFullYear(),
+                selectedMonth: nowInit.getMonth(),
+                selectedDay: nowInit.getDate(),
+                // 紀錄上一次跨日檢查的今日字串，讓午夜 00:00 自動更新月曆今日高亮
+                lastTodayKey: toDateKey(nowInit.getFullYear(), nowInit.getMonth(), nowInit.getDate()),
+                // 天氣地點設定
+                selectedCityId: safeGetStorage("ipad_dash_city", "beitou"),
+                customGpsLat: parseFloat(safeGetStorage("ipad_dash_gps_lat", "0")),
+                customGpsLon: parseFloat(safeGetStorage("ipad_dash_gps_lon", "0")),
+                isLoadingWeather: false
+            };
+
+            // DOM 元素參考
+            var dom = {
+                btnFormatToggle: document.getElementById("btnFormatToggle"),
+                btnThemeToggle: document.getElementById("btnThemeToggle"),
+                clockCard: document.getElementById("clockCard"),
+                todayDateDisplay: document.getElementById("todayDateDisplay"),
+                clockAmPm: document.getElementById("clockAmPm"),
+                clockHM: document.getElementById("clockHM"),
+                clockSec: document.getElementById("clockSec"),
+
+                citySelect: document.getElementById("citySelect"),
+                btnGpsLocate: document.getElementById("btnGpsLocate"),
+                btnRefreshWeather: document.getElementById("btnRefreshWeather"),
+                weatherIcon: document.getElementById("weatherIcon"),
+                weatherTemp: document.getElementById("weatherTemp"),
+                weatherDesc: document.getElementById("weatherDesc"),
+                weatherFeelsLike: document.getElementById("weatherFeelsLike"),
+                weatherHighLow: document.getElementById("weatherHighLow"),
+                weatherRainProb: document.getElementById("weatherRainProb"),
+                weatherLocationLabel: document.getElementById("weatherLocationLabel"),
+                weatherUpdateTime: document.getElementById("weatherUpdateTime"),
+
+                calendarMonthTitle: document.getElementById("calendarMonthTitle"),
+                btnPrevMonth: document.getElementById("btnPrevMonth"),
+                btnGoToday: document.getElementById("btnGoToday"),
+                btnNextMonth: document.getElementById("btnNextMonth"),
+                calendarGrid: document.getElementById("calendarGrid"),
+                selectedDateText: document.getElementById("selectedDateText"),
+                selectedDiffBadge: document.getElementById("selectedDiffBadge")
+            };
+
+            /* =========================================================
+               1. 主題切換 (深色 / 日間模式)
+               ========================================================= */
+            function applyTheme() {
+                if (state.isLightTheme) {
+                    document.body.className = "light-theme";
+                    dom.btnThemeToggle.textContent = "🌙 夜間模式";
+                } else {
+                    document.body.className = "";
+                    dom.btnThemeToggle.textContent = "☀️ 日間模式";
+                }
+            }
+
+            function toggleTheme() {
+                state.isLightTheme = !state.isLightTheme;
+                safeSetStorage("ipad_dash_theme", state.isLightTheme ? "light" : "dark");
+                applyTheme();
+            }
+
+            /* =========================================================
+               2. 即時時鐘與今日日期更新
+               ========================================================= */
+            function updateFormatButtonUI() {
+                dom.btnFormatToggle.textContent = state.is24Hour ? "24 小時制" : "12 小時制";
+            }
+
+            function toggleHourFormat() {
+                state.is24Hour = !state.is24Hour;
+                safeSetStorage("ipad_dash_24h", state.is24Hour ? "true" : "false");
+                updateFormatButtonUI();
+                tickClock();
+            }
+
+            function tickClock() {
+                var now = new Date();
+                var year = now.getFullYear();
+                var month = now.getMonth();
+                var day = now.getDate();
+                var weekStr = WEEKDAY_NAMES[now.getDay()];
+
+                // 更新完整今日日期
+                dom.todayDateDisplay.textContent = year + "年" + (month + 1) + "月" + day + "日 " + weekStr;
+
+                var hours = now.getHours();
+                var minutes = now.getMinutes();
+                var seconds = now.getSeconds();
+
+                if (state.is24Hour) {
+                    dom.clockAmPm.style.display = "none";
+                    dom.clockHM.textContent = padZero(hours) + ":" + padZero(minutes);
+                } else {
+                    dom.clockAmPm.style.display = "inline-block";
+                    dom.clockAmPm.textContent = hours >= 12 ? "下午" : "上午";
+                    var h12 = hours % 12;
+                    if (h12 === 0) {
+                        h12 = 12;
+                    }
+                    dom.clockHM.textContent = padZero(h12) + ":" + padZero(minutes);
+                }
+
+                dom.clockSec.textContent = ":" + padZero(seconds);
+
+                // 跨午夜自動重新整理月曆上的「今天」標示與天氣
+                var currentTodayKey = toDateKey(year, month, day);
+                if (currentTodayKey !== state.lastTodayKey) {
+                    state.lastTodayKey = currentTodayKey;
+                    renderCalendar();
+                    fetchWeatherData();
+                }
+            }
+
+            /* =========================================================
+               3. 互動月曆與日期距離計算
+               ========================================================= */
+            function renderCalendar() {
+                var vYear = state.viewYear;
+                var vMonth = state.viewMonth;
+
+                dom.calendarMonthTitle.textContent = vYear + "年 " + (vMonth + 1) + "月";
+
+                var today = new Date();
+                var todayYear = today.getFullYear();
+                var todayMonth = today.getMonth();
+                var todayDay = today.getDate();
+                var todayKey = toDateKey(todayYear, todayMonth, todayDay);
+                var selectedKey = toDateKey(state.selectedYear, state.selectedMonth, state.selectedDay);
+
+                // 當月第一天是星期幾 (0=日, 6=六)
+                var firstDayOfWeek = new Date(vYear, vMonth, 1).getDay();
+                // 當月總天數
+                var daysInMonth = new Date(vYear, vMonth + 1, 0).getDate();
+                // 上個月總天數
+                var daysInPrevMonth = new Date(vYear, vMonth, 0).getDate();
+
+                // 清空舊網格
+                dom.calendarGrid.innerHTML = "";
+
+                // 固定產生 42 格 (6 週)
+                for (var i = 0; i < 42; i++) {
+                    var cellYear = vYear;
+                    var cellMonth = vMonth;
+                    var cellDay = 1;
+                    var isOtherMonth = false;
+
+                    if (i < firstDayOfWeek) {
+                        // 上個月補齊的日期
+                        isOtherMonth = true;
+                        cellDay = daysInPrevMonth - firstDayOfWeek + i + 1;
+                        cellMonth = vMonth - 1;
+                        if (cellMonth < 0) {
+                            cellMonth = 11;
+                            cellYear = vYear - 1;
+                        }
+                    } else if (i >= firstDayOfWeek + daysInMonth) {
+                        // 下個月補齊的日期
+                        isOtherMonth = true;
+                        cellDay = i - (firstDayOfWeek + daysInMonth) + 1;
+                        cellMonth = vMonth + 1;
+                        if (cellMonth > 11) {
+                            cellMonth = 0;
+                            cellYear = vYear + 1;
+                        }
+                    } else {
+                        // 當月日期
+                        cellDay = i - firstDayOfWeek + 1;
+                    }
+
+                    var cellKey = toDateKey(cellYear, cellMonth, cellDay);
+                    var dayOfWeek = i % 7;
+
+                    var wrap = document.createElement("div");
+                    wrap.className = "day-cell-wrap";
+
+                    var cell = document.createElement("div");
+                    var cls = "day-cell";
+                    if (isOtherMonth) {
+                        cls += " other-month";
+                    }
+                    if (dayOfWeek === 0) {
+                        cls += " is-sunday";
+                    } else if (dayOfWeek === 6) {
+                        cls += " is-saturday";
+                    }
+                    if (cellKey === todayKey) {
+                        cls += " is-today";
+                    }
+                    if (cellKey === selectedKey) {
+                        cls += " is-selected";
+                    }
+                    cell.className = cls;
+
+                    var numSpan = document.createElement("span");
+                    numSpan.textContent = cellDay;
+                    cell.appendChild(numSpan);
+                    var lunarLabel = getLunarLabel(cellYear, cellMonth, cellDay);
+                    if (lunarLabel) {
+                        var lunarSpan = document.createElement("span");
+                        lunarSpan.className = "lunar-day";
+                        lunarSpan.textContent = lunarLabel;
+                        cell.appendChild(lunarSpan);
+                    }
+
+
+                    // 綁定點擊選取日期事件 (使用閉包保留年月日)
+                    bindDayClick(cell, cellYear, cellMonth, cellDay);
+
+                    wrap.appendChild(cell);
+                    dom.calendarGrid.appendChild(wrap);
+                }
+
+                updateSelectedDateBar();
+            }
+
+            function bindDayClick(element, y, m, d) {
+                element.addEventListener("click", function () {
+                    state.selectedYear = y;
+                    state.selectedMonth = m;
+                    state.selectedDay = d;
+                    // 若點擊到上個月或下個月的灰色日期，自動切換到該月份
+                    if (y !== state.viewYear || m !== state.viewMonth) {
+                        state.viewYear = y;
+                        state.viewMonth = m;
+                    }
+                    renderCalendar();
+                });
+            }
+
+            function updateSelectedDateBar() {
+                var selDate = new Date(state.selectedYear, state.selectedMonth, state.selectedDay);
+                var weekName = WEEKDAY_NAMES[selDate.getDay()];
+
+                dom.selectedDateText.textContent =
+                    "已選取：" + state.selectedYear + "年" + (state.selectedMonth + 1) + "月" + state.selectedDay + "日 (" + weekName + ")";
+
+                // 計算距離今天的天數 (抹除時分秒誤差)
+                var now = new Date();
+                var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                var selMidnight = new Date(state.selectedYear, state.selectedMonth, state.selectedDay);
+
+                var diffMs = selMidnight.getTime() - todayMidnight.getTime();
+                var diffDays = Math.round(diffMs / 86400000);
+
+                if (diffDays === 0) {
+                    dom.selectedDiffBadge.textContent = "就是今天";
+                } else if (diffDays === 1) {
+                    dom.selectedDiffBadge.textContent = "明天 (還有 1 天)";
+                } else if (diffDays === 2) {
+                    dom.selectedDiffBadge.textContent = "後天 (還有 2 天)";
+                } else if (diffDays > 2) {
+                    dom.selectedDiffBadge.textContent = "距離今天還有 " + diffDays + " 天";
+                } else if (diffDays === -1) {
+                    dom.selectedDiffBadge.textContent = "昨天 (1 天前)";
+                } else if (diffDays === -2) {
+                    dom.selectedDiffBadge.textContent = "前天 (2 天前)";
+                } else {
+                    dom.selectedDiffBadge.textContent = "距離今天已過 " + Math.abs(diffDays) + " 天";
+                }
+            }
+
+            function goPrevMonth() {
+                state.viewMonth -= 1;
+                if (state.viewMonth < 0) {
+                    state.viewMonth = 11;
+                    state.viewYear -= 1;
+                }
+                renderCalendar();
+            }
+
+            function goNextMonth() {
+                state.viewMonth += 1;
+                if (state.viewMonth > 11) {
+                    state.viewMonth = 0;
+                    state.viewYear += 1;
+                }
+                renderCalendar();
+            }
+
+            function goToday() {
+                var today = new Date();
+                state.viewYear = today.getFullYear();
+                state.viewMonth = today.getMonth();
+                state.selectedYear = today.getFullYear();
+                state.selectedMonth = today.getMonth();
+                state.selectedDay = today.getDate();
+                renderCalendar();
+            }
+
+            /* =========================================================
+               4. 當地天氣 (Open-Meteo 免 API Key，使用 XMLHttpRequest)
+               ========================================================= */
+            // WMO 天氣代碼轉換為中文描述與圖示
+            function getWeatherInfoByCode(code, isDay) {
+                var sunIcon = isDay === 0 ? "🌙" : "☀️";
+                var partlyIcon = isDay === 0 ? "☁️" : "⛅";
+
+                if (code === 0) return { desc: isDay === 0 ? "晴朗無雲" : "晴朗", icon: sunIcon };
+                if (code === 1) return { desc: "大致晴朗", icon: partlyIcon };
+                if (code === 2) return { desc: "局部多雲", icon: partlyIcon };
+                if (code === 3) return { desc: "陰天多雲", icon: "☁️" };
+                if (code === 45 || code === 48) return { desc: "有霧", icon: "🌫️" };
+                if (code === 51 || code === 53 || code === 55) return { desc: "毛毛雨", icon: "🌦️" };
+                if (code === 56 || code === 57) return { desc: "凍毛毛雨", icon: "🌧️" };
+                if (code === 61) return { desc: "小雨", icon: "🌦️" };
+                if (code === 63) return { desc: "中雨", icon: "🌧️" };
+                if (code === 65) return { desc: "大雨", icon: "🌧️" };
+                if (code === 66 || code === 67) return { desc: "凍雨", icon: "🌧️" };
+                if (code === 71 || code === 73 || code === 75 || code === 77) return { desc: "降雪", icon: "❄️" };
+                if (code === 80) return { desc: "短暫陣雨", icon: "🌦️" };
+                if (code === 81) return { desc: "陣雨", icon: "🌧️" };
+                if (code === 82) return { desc: "強陣雨", icon: "⛈️" };
+                if (code === 95) return { desc: "雷陣雨", icon: "⛈️" };
+                if (code === 96 || code === 99) return { desc: "強雷雨", icon: "⛈️" };
+                return { desc: "多雲", icon: "⛅" };
+            }
+
+            function initCityDropdown() {
+                dom.citySelect.innerHTML = "";
+
+                for (var i = 0; i < PRESET_CITIES.length; i++) {
+                    var c = PRESET_CITIES[i];
+                    var opt = document.createElement("option");
+                    opt.value = c.id;
+                    opt.textContent = c.name;
+                    dom.citySelect.appendChild(opt);
+                }
+
+                // 若曾經成功使用過 GPS 定位，加入 GPS 選項
+                if (state.customGpsLat && state.customGpsLon) {
+                    appendGpsOptionIfNeeded();
+                }
+
+                // 確認已儲存的選項是否存在
+                var exists = false;
+                for (var j = 0; j < dom.citySelect.options.length; j++) {
+                    if (dom.citySelect.options[j].value === state.selectedCityId) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) {
+                    state.selectedCityId = "beitou";
+                }
+                dom.citySelect.value = state.selectedCityId;
+            }
+
+            function appendGpsOptionIfNeeded() {
+                var hasGpsOpt = false;
+                for (var i = 0; i < dom.citySelect.options.length; i++) {
+                    if (dom.citySelect.options[i].value === "custom_gps") {
+                        hasGpsOpt = true;
+                        break;
+                    }
+                }
+                if (!hasGpsOpt) {
+                    var gpsOpt = document.createElement("option");
+                    gpsOpt.value = "custom_gps";
+                    gpsOpt.textContent = "📍 自動定位座標";
+                    dom.citySelect.insertBefore(gpsOpt, dom.citySelect.firstChild);
+                }
+            }
+
+            function getCurrentCoordinates() {
+                if (state.selectedCityId === "custom_gps" && state.customGpsLat && state.customGpsLon) {
+                    return {
+                        name: "自動定位 (" + state.customGpsLat.toFixed(2) + ", " + state.customGpsLon.toFixed(2) + ")",
+                        lat: state.customGpsLat,
+                        lon: state.customGpsLon
+                    };
+                }
+                for (var i = 0; i < PRESET_CITIES.length; i++) {
+                    if (PRESET_CITIES[i].id === state.selectedCityId) {
+                        return PRESET_CITIES[i];
+                    }
+                }
+                return PRESET_CITIES[0];
+            }
+
+            // iOS 12 兼容：先使用新版 API，失敗則嘗試舊版 current_weather 格式。
+            function fetchWeatherData() {
+                if (state.isLoadingWeather) return;
+                state.isLoadingWeather = true;
+                var loc = getCurrentCoordinates();
+                dom.weatherLocationLabel.textContent = "地點：" + loc.name;
+                dom.weatherDesc.textContent = "更新天氣中...";
+                var base = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(loc.lat)
+                    + "&longitude=" + encodeURIComponent(loc.lon)
+                    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+                    + "&timezone=Asia%2FTaipei&forecast_days=1";
+                var urls = [
+                    base + "&current=temperature_2m,apparent_temperature,is_day,weather_code",
+                    base + "&current_weather=true&hourly=apparent_temperature"
+                ];
+                var completed = false;
+                function fail(reason) {
+                    if (completed) return;
+                    completed = true;
+                    state.isLoadingWeather = false;
+                    var cached = safeGetStorage("ipad_dash_weather_cache", "");
+                    var cacheLoc = safeGetStorage("ipad_dash_weather_city", "");
+                    if (cached && cacheLoc === state.selectedCityId) {
+                        try {
+                            renderWeatherUI(JSON.parse(cached));
+                            dom.weatherDesc.textContent += "（上次資料）";
+                            dom.weatherUpdateTime.textContent = "離線快取，請稍後更新";
+                            return;
+                        } catch (e) {}
+                    }
+                    dom.weatherDesc.textContent = reason;
+                    dom.weatherUpdateTime.textContent = "請檢查 Safari 連線或改用 HTTPS 網址開啟";
+                }
+                function request(index) {
+                    var xhr = new XMLHttpRequest();
+                    var done = false;
+                    function retry(reason) {
+                        if (done || completed) return;
+                        done = true;
+                        if (index + 1 < urls.length) request(index + 1);
+                        else fail(reason);
+                    }
+                    try {
+                        xhr.open("GET", urls[index], true);
+                        xhr.timeout = 12000;
+                        xhr.onreadystatechange = function () {
+                            if (xhr.readyState !== 4 || done || completed) return;
+                            if (xhr.status >= 200 && xhr.status < 300) {
+                                try {
+                                    var data = JSON.parse(xhr.responseText);
+                                    if (!data || (!data.current && !data.current_weather)) throw new Error("empty");
+                                    done = true;
+                                    completed = true;
+                                    state.isLoadingWeather = false;
+                                    renderWeatherUI(data);
+                                    safeSetStorage("ipad_dash_weather_cache", JSON.stringify(data));
+                                    safeSetStorage("ipad_dash_weather_city", state.selectedCityId);
+                                } catch (e) { retry("天氣資料格式不相容"); }
+                            } else retry(xhr.status === 0 ? "無法存取氣象服務（可能是跨來源或 TLS 限制）" : "氣象服務回應 HTTP " + xhr.status);
+                        };
+                        xhr.onerror = function () { retry("無法存取氣象服務（可能是跨來源或 TLS 限制）"); };
+                        xhr.ontimeout = function () { retry("氣象服務連線逾時"); };
+                        xhr.send();
+                    } catch (e) { retry("瀏覽器無法發送氣象請求"); }
+                }
+                request(0);
+            }
+
+            function renderWeatherUI(data) {
+                if (!data || (!data.current && !data.current_weather)) {
+                    dom.weatherDesc.textContent = "無有效天氣資料";
+                    return;
+                }
+
+                var current = data.current || data.current_weather;
+                var temp = Math.round(current.temperature_2m !== undefined ? current.temperature_2m : current.temperature);
+                var feels = current.apparent_temperature !== undefined ? Math.round(current.apparent_temperature) : temp;
+                var wCode = current.weather_code !== undefined ? current.weather_code : current.weathercode;
+                var isDay = current.is_day;
+
+                var info = getWeatherInfoByCode(wCode, isDay);
+                dom.weatherIcon.textContent = info.icon;
+                dom.weatherTemp.textContent = temp + "°C";
+                dom.weatherDesc.textContent = info.desc;
+                dom.weatherFeelsLike.textContent = feels + "°C";
+
+                if (data.daily) {
+                    var daily = data.daily;
+                    var maxT = (daily.temperature_2m_max && daily.temperature_2m_max.length > 0 && daily.temperature_2m_max[0] !== null)
+                        ? Math.round(daily.temperature_2m_max[0]) : "--";
+                    var minT = (daily.temperature_2m_min && daily.temperature_2m_min.length > 0 && daily.temperature_2m_min[0] !== null)
+                        ? Math.round(daily.temperature_2m_min[0]) : "--";
+                    dom.weatherHighLow.textContent = maxT + "° / " + minT + "°C";
+
+                    var rainP = (daily.precipitation_probability_max && daily.precipitation_probability_max.length > 0 && daily.precipitation_probability_max[0] !== null)
+                        ? daily.precipitation_probability_max[0] : 0;
+                    dom.weatherRainProb.textContent = rainP + "%";
+                }
+
+                var now = new Date();
+                dom.weatherUpdateTime.textContent = "更新於 " + padZero(now.getHours()) + ":" + padZero(now.getMinutes());
+            }
+
+            function triggerGpsLocate() {
+                if (!navigator.geolocation) {
+                    dom.weatherDesc.textContent = "此裝置不支援 GPS，請用選單選擇城市";
+                    return;
+                }
+
+                dom.weatherDesc.textContent = "正在取得 GPS 定位...";
+
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        var lat = pos.coords.latitude;
+                        var lon = pos.coords.longitude;
+                        state.customGpsLat = lat;
+                        state.customGpsLon = lon;
+                        state.selectedCityId = "custom_gps";
+
+                        safeSetStorage("ipad_dash_gps_lat", "" + lat);
+                        safeSetStorage("ipad_dash_gps_lon", "" + lon);
+                        safeSetStorage("ipad_dash_city", "custom_gps");
+
+                        appendGpsOptionIfNeeded();
+                        dom.citySelect.value = "custom_gps";
+                        fetchWeatherData();
+                    },
+                    function (err) {
+                        // iOS Safari 非 HTTPS 開啟本地檔案時可能拒絕定位，優雅提示使用者改用選單
+                        var msg = "定位受限，已使用選單城市";
+                        if (err && err.code === 1) {
+                            msg = "未授權定位或非 HTTPS，請用選單選擇";
+                        }
+                        dom.weatherDesc.textContent = msg;
+                        setTimeout(function () {
+                            fetchWeatherData();
+                        }, 2200);
+                    },
+                    {
+                        enableHighAccuracy: false,
+                        timeout: 8000,
+                        maximumAge: 600000
+                    }
+                );
+            }
+
+            /* =========================================================
+               5. 事件綁定與啟動初始化
+               ========================================================= */
+            function bindEvents() {
+                dom.btnThemeToggle.addEventListener("click", toggleTheme);
+                dom.btnFormatToggle.addEventListener("click", toggleHourFormat);
+                dom.clockCard.addEventListener("click", toggleHourFormat);
+
+                dom.btnPrevMonth.addEventListener("click", goPrevMonth);
+                dom.btnNextMonth.addEventListener("click", goNextMonth);
+                dom.btnGoToday.addEventListener("click", goToday);
+
+                dom.citySelect.addEventListener("change", function () {
+                    state.selectedCityId = dom.citySelect.value;
+                    safeSetStorage("ipad_dash_city", state.selectedCityId);
+                    fetchWeatherData();
+                });
+
+                dom.btnGpsLocate.addEventListener("click", triggerGpsLocate);
+                dom.btnRefreshWeather.addEventListener("click", fetchWeatherData);
+            }
+
+            function initApp() {
+                applyTheme();
+                updateFormatButtonUI();
+                bindEvents();
+
+                // 立即執行一次時鐘與月曆渲染
+                tickClock();
+                renderCalendar();
+
+                // 每秒更新時鐘
+                setInterval(tickClock, 1000);
+
+                // 初始化城市選單並載入天氣，每 30 分鐘自動更新一次
+                initCityDropdown();
+                fetchWeatherData();
+                setInterval(fetchWeatherData, 30 * 60 * 1000);
+            }
+
+            initApp();
+        })();
+    </script>
+</body>
+</html>
