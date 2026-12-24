@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>生活儀表板</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0d1524;color:#f3f7ff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}.wrap{max-width:1024px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;color:#a7b8d1}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#1b2a40;border:1px solid #34455e;border-radius:18px;padding:22px;min-width:0}.label{font-size:16px;color:#aabbd2}.clock{font-size:84px;font-size:9vw;font-weight:700;letter-spacing:-4px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}.seconds{font-size:.42em;letter-spacing:0;color:#a9c9fa}.date{font-size:28px;font-weight:600;margin-top:10px}.lunar{font-size:22px;color:#b7d6ff;margin-top:10px}.weatherTemp{font-size:70px;font-weight:700;margin:12px 0}.muted{color:#b5c4d9}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}button,select{background:#314764;color:white;border:1px solid #57749a;border-radius:9px;padding:9px;font-size:16px}button{cursor:pointer}.status{margin-top:14px;color:#b5c4d9;font-size:14px}body.light{background:#edf2f8;color:#162538}body.light .card{background:white;border-color:#d7e0ea}body.light .label,body.light .muted,body.light .status{color:#52647a}body.light .lunar{color:#275d9b}@media(max-width:700px){.grid{grid-template-columns:1fr}.clock{font-size:72px}.wrap{padding:12px}.card{padding:18px}}
+
+/* 彩色玻璃卡片：使用純 CSS，適合舊版 Safari，無需下載圖片 */
+body{background:#0b1531;background:linear-gradient(135deg,#101c42 0%,#20345b 48%,#38264f 100%);min-height:100vh}
+.wrap{padding-top:24px}.top{color:#f1eaff;padding:4px 8px 12px}
+.top strong{font-size:22px;letter-spacing:2px}
+.card{position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2)}
+.card:first-child{background:#203d73;background:linear-gradient(135deg,#145e91 0%,#344eaa 58%,#654b9c 100%)}
+.card:last-child{background:#176b73;background:linear-gradient(135deg,#137b86 0%,#176b89 48%,#386dba 100%)}
+.card:before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;right:-75px;top:-100px;background:rgba(255,255,255,.09);pointer-events:none}
+.card:after{content:'';position:absolute;width:115px;height:115px;border-radius:50%;left:-60px;bottom:-75px;background:rgba(255,255,255,.06);pointer-events:none}
+.label{color:#d3f1ff;font-weight:600;letter-spacing:1px}
+.clock{color:#fff;text-shadow:0 3px 14px rgba(10,23,61,.25)}
+.seconds{color:#ffe5a6}.date{color:#fff}.lunar{color:#ffe5a6;font-weight:600}
+.weatherTemp{color:#fff;text-shadow:0 4px 15px rgba(0,0,0,.16)}
+.muted,.status{color:#e1f5ff}
+button,select{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);-webkit-appearance:none;appearance:none}
+button{background:#e7a946;background:linear-gradient(135deg,#f6b953,#e88667);color:#27324c;font-weight:700;border:0;padding:11px 15px}
+#theme{background:#e4c8ff;background:linear-gradient(135deg,#d8c3ff,#91dcff)}
+select{padding:10px;background-color:#2b668c}
+body.light{background:#eaf3ff;background:linear-gradient(135deg,#d5f0ff,#f3e4ff 55%,#fff0da);color:#20314b}
+body.light .card:first-child{background:linear-gradient(135deg,#b4e6ff,#d1caff 70%,#efd8ff)}
+body.light .card:last-child{background:linear-gradient(135deg,#b5f3e4,#b7e6ff 65%,#d3d5ff)}
+body.light .label,body.light .muted,body.light .status{color:#31516e}
+body.light .clock,body.light .date,body.light .weatherTemp,body.light #desc{color:#183d67;text-shadow:none}
+body.light .lunar,body.light .seconds{color:#8a4e9b}
+body.light .card{border-color:rgba(255,255,255,.8)}
+@media(max-width:700px){.wrap{padding-top:12px}.top strong{font-size:19px}}
+
+.card{text-align:center}.card .row{justify-content:center}.card .label{width:100%;text-align:center}
+.clock{font-size:72px!important;letter-spacing:-3px}.date,.lunar,#desc,.muted,.status{text-align:center}
+#city{max-width:100%}#locate{background:linear-gradient(135deg,#9fe6d3,#79c6f3);color:#183d56}
+@media(max-width:700px){.clock{font-size:64px!important}}
+
+.grid{grid-template-columns:1fr}.card:first-child{min-height:420px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center}
+.clock{font-size:144px!important;line-height:1.12;letter-spacing:-6px;width:100%;white-space:nowrap}
+.seconds{font-size:.28em;letter-spacing:0}.card:first-child .label{margin-bottom:8px}.date{margin-top:14px}
+.almanac{margin-top:20px;width:100%;max-width:660px}.almanac-line{display:-webkit-flex;display:flex;align-items:center;justify-content:center;gap:12px;margin:7px 0;font-size:19px;overflow-wrap:anywhere}
+.almanac-line b{display:inline-block;padding:5px 10px;border-radius:8px;margin-right:12px}.good{background:#2b946f}.bad{background:#c45b73}.almanac-note{font-size:12px;color:#dceaff;margin:8px 0 0}
+#editAlmanac{margin-top:10px;font-size:14px;padding:7px 12px}
+body.light .almanac-note{color:#49657c}
+@media(max-width:700px){.clock{font-size:100px!important}.card:first-child{min-height:400px}}
+@media(max-width:440px){.clock{font-size:70px!important}.seconds{font-size:.34em}}
+
+/* iPad mini 2: 1024x768 橫向、768x1024 直向；一屏完整顯示 */
+html,body{width:100%;height:100%;margin:0}
+.wrap{max-width:none;width:100%;height:100%;height:100vh;padding:10px 14px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.top{height:40px;min-height:40px;margin:0;padding:0 8px 6px}
+.grid{display:-webkit-flex;display:flex;-webkit-flex:1;flex:1;min-height:0;gap:12px;-webkit-flex-direction:row;flex-direction:row}
+.card{min-height:0!important;padding:16px 12px;border-radius:17px}
+.card:first-child{-webkit-flex:1.15;flex:1.15;min-width:0;min-height:0!important}
+.card:last-child{-webkit-flex:1;flex:1;min-width:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.clock{font-size:88px!important;letter-spacing:-5px;line-height:1.12}
+.seconds{font-size:.28em}.date{font-size:23px;margin-top:8px}.lunar{font-size:20px;margin-top:6px}
+.almanac{margin-top:12px}.almanac-line{font-size:16px;margin:4px 0}.almanac-note{font-size:11px;margin:5px 0 0}
+#editAlmanac{margin-top:6px;padding:6px 9px}.weatherTemp{font-size:66px;margin:8px 0}
+.card:last-child .row{margin:5px 0}.card:last-child .muted{margin:7px 0}.card:last-child button{padding:8px 10px;font-size:14px}
+.card:last-child select{font-size:14px;padding:7px}.status{font-size:12px}
+@media(orientation:portrait){.grid{-webkit-flex-direction:column;flex-direction:column;gap:10px}.card:first-child{-webkit-flex:1;flex:1}.card:last-child{-webkit-flex:1;flex:1}.clock{font-size:112px!important}.card{padding:12px}.weatherTemp{font-size:62px;margin:3px 0}.card:last-child .row{margin:2px 0}.card:last-child .muted{margin:4px 0}.almanac{margin-top:6px}}
+@media(max-width:700px){.clock{font-size:76px!important}.card:first-child{min-height:0!important}}
+@media(max-height:620px){.wrap{padding:5px 10px}.top{height:30px;min-height:30px}.card{padding:8px}.clock{font-size:72px!important}.date{font-size:18px}.lunar{font-size:17px}.almanac{margin-top:5px}.almanac-note{display:none}.weatherTemp{font-size:50px}.card:last-child .muted{margin:3px 0}}
+
+/* 更充分利用左右空間，仍以一頁為限 */
+.wrap{padding:7px 8px}.grid{gap:8px}.card{padding:10px 9px}
+.card:first-child{-webkit-flex:1.12;flex:1.12}.card:last-child{-webkit-flex:1;flex:1}
+.clock{font-size:100px!important;letter-spacing:-5px}.date{font-size:26px}.lunar{font-size:23px}
+.almanac{max-width:none}.almanac-line{font-size:18px}.weatherTemp{font-size:78px}
+#desc{font-size:23px}.card:last-child .muted{font-size:17px}
+@media(orientation:portrait){.clock{font-size:116px!important}.weatherTemp{font-size:70px}.card{padding:10px}}
+@media(max-width:700px){.clock{font-size:76px!important}}
+@media(max-height:620px){.clock{font-size:76px!important}.date{font-size:19px}.lunar{font-size:18px}.weatherTemp{font-size:56px}}
+.almanac-note,.status{font-variant-numeric:tabular-nums;line-height:1.35}
+</style></head><body><div class="wrap"><div class="top"><strong>生活儀表板</strong><button id="theme" type="button">切換明暗</button></div><main class="grid"><section class="card"><div class="label">現在時間</div><div class="clock"><span id="hm">00:00</span><span class="seconds" id="sec">00</span></div><div class="date" id="date">日期載入中</div><div class="lunar" id="lunar">農曆載入中</div><div class="almanac"><div class="almanac-line"><b class="good">宜</b><span id="yi">尚未設定</span></div><div class="almanac-line"><b class="bad">忌</b><span id="ji">尚未設定</span></div><button id="editAlmanac" type="button">✎ 手動修正宜忌</button><p class="almanac-note">宜忌資料：12Zodiacs.com · 傳統文化參考</p></div></section><section class="card"><div class="row"><div class="label">即時天氣</div><select id="city"><option value="gps">📍 GPS 目前位置</option><option value="25.1369,121.5065">臺北北投</option><option value="25.033,121.5654">臺北市</option><option value="25.012,121.465">新北市</option><option value="24.9937,121.301">桃園市</option><option value="24.1477,120.6736">臺中市</option><option value="22.9997,120.227">臺南市</option><option value="22.6273,120.3014">高雄市</option></select></div><div class="weatherTemp" id="temp">--°</div><div id="desc">尚未取得天氣</div><p class="muted" id="range">最高 / 最低：--</p><p class="muted" id="feels">體感溫度：--</p><div class="row"><button id="locate" type="button">📍 重新定位</button><button id="refresh" type="button">↻ 更新天氣</button><span class="status" id="status" aria-live="polite"></span></div></section></main></div><script>
+(function(){'use strict';var $=function(id){return document.getElementById(id)};var lunarDays=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];var fmt;try{fmt=new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{month:'long',day:'numeric'});if(fmt.resolvedOptions().calendar!=='chinese')fmt=null}catch(e){}function apiTime(){var t=new Date();return t.getFullYear()+'/'+pad(t.getMonth()+1)+'/'+pad(t.getDate())+' '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds())}function pad(n){return(n<10?'0':'')+n}function tick(){var d=new Date();$('hm').textContent=pad(d.getHours())+':'+pad(d.getMinutes());$('sec').textContent=pad(d.getSeconds());$('date').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+'日一二三四五六'.charAt(d.getDay());if(fmt){var parts=fmt.formatToParts?fmt.formatToParts(d):null;var text=fmt.format(d);var day=parts&&parts.filter(function(p){return p.type==='day'})[0];var n=day?parseInt(day.value,10):NaN;var month=parts&&parts.filter(function(p){return p.type==='month'})[0];$('lunar').textContent='農曆 '+(month?month.value+'月 ': '')+(n>=1&&n<=30?lunarDays[n-1]:text)}else{$('lunar').textContent='此 Safari 暫不支援農曆顯示'}}function almanacKey(){var d=new Date();return 'almanac-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function loadAlmanac(){var item=null;try{item=JSON.parse(localStorage.getItem(almanacKey()))}catch(e){}$('yi').textContent=item&&item.yi?item.yi:'尚未設定';$('ji').textContent=item&&item.ji?item.ji:'尚未設定'}
+$('editAlmanac').onclick=function(){var yi=prompt('請輸入今日「宜」（參考你信任的農民曆）',$('yi').textContent==='尚未設定'?'':$('yi').textContent);if(yi===null)return;var ji=prompt('請輸入今日「忌」',$('ji').textContent==='尚未設定'?'':$('ji').textContent);if(ji===null)return;try{localStorage.setItem(almanacKey(),JSON.stringify({yi:yi.slice(0,100),ji:ji.slice(0,100)}))}catch(e){}loadAlmanac()};
+loadAlmanac();tick();setInterval(tick,1000);
+var lastAlmanacDate='';
+function fetchAlmanac(){
+ var key=almanacKey();if(key===lastAlmanacDate)return;lastAlmanacDate=key;
+ var d=new Date(),date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ var x=new XMLHttpRequest();x.open('GET','https://12zodiacs.com/wp-json/12z/v1/almanac/day?date='+date,true);x.timeout=12000;
+ x.onload=function(){try{if(x.status!==200)throw Error('HTTP '+x.status);var a=JSON.parse(x.responseText);if(a.date!==date)throw Error('日期不符');var yi=a.auspicious_for_yi,ji=a.avoid_ji;if(!Array.isArray(yi)||!Array.isArray(ji))throw Error('資料格式');var item={yi:yi.join('、'),ji:ji.join('、')};$('yi').textContent=item.yi||'無資料';$('ji').textContent=item.ji||'無資料';try{localStorage.setItem(key,JSON.stringify(item))}catch(e){}document.querySelector('.almanac-note').textContent='宜忌 API 更新：'+apiTime()+' · 12Zodiacs.com'}catch(e){document.querySelector('.almanac-note').textContent='宜忌 API 更新失敗 · 顯示已儲存資料'}};
+ x.onerror=function(){document.querySelector('.almanac-note').textContent='宜忌 API 連線失敗 · 顯示已儲存資料'};
+ x.ontimeout=x.onerror;try{x.send()}catch(e){x.onerror()}
+}
+fetchAlmanac();setInterval(function(){var key=almanacKey();if(key!==lastAlmanacDate){loadAlmanac();fetchAlmanac()}},60000);$('theme').onclick=function(){document.body.classList.toggle('light')};var codes={0:'晴朗',1:'大致晴朗',2:'局部多雲',3:'陰天',45:'有霧',48:'霧凇',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',61:'小雨',63:'中雨',65:'大雨',71:'小雪',73:'降雪',75:'大雪',80:'陣雨',81:'陣雨',82:'強陣雨',95:'雷雨',96:'雷雨',99:'雷雨'};function weather(){if($('city').value==='gps'){locate();return}var coords=$('city').value.split(',');$('status').textContent='更新中…';var url='https://api.open-meteo.com/v1/forecast?latitude='+coords[0]+'&longitude='+coords[1]+'&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTaipei&forecast_days=1';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onload=function(){if(x.status!==200){$('status').textContent='天氣伺服器回應 '+x.status;return}try{var d=JSON.parse(x.responseText),c=d.current;$('temp').textContent=Math.round(c.temperature_2m)+'°';$('desc').textContent=codes[c.weather_code]||'天氣狀況 '+c.weather_code;$('feels').textContent='體感溫度：'+Math.round(c.apparent_temperature)+'°C';$('range').textContent='最高 '+Math.round(d.daily.temperature_2m_max[0])+'° / 最低 '+Math.round(d.daily.temperature_2m_min[0])+'°';$('status').textContent='天氣 API 更新：'+apiTime()}catch(e){$('status').textContent='資料解析失敗'}};x.onerror=function(){$('status').textContent='無法連線，請用 HTTPS 網址開啟'};x.ontimeout=function(){$('status').textContent='連線逾時'};try{x.send()}catch(e){$('status').textContent='瀏覽器無法發送請求'}}var gpsCoords=null;
+function locate(){
+ if(!navigator.geolocation){$('status').textContent='此瀏覽器不支援 GPS 定位';return}
+ $('status').textContent='正在取得 GPS 位置…';
+ navigator.geolocation.getCurrentPosition(function(pos){
+  gpsCoords=[pos.coords.latitude,pos.coords.longitude];
+  $('city').value='gps';
+  requestGpsWeather(gpsCoords);
+ },function(err){
+  $('status').textContent=err.code===1?'定位遭拒絕，請允許 Safari 使用位置':err.code===3?'定位逾時，請重試':'無法取得位置，請選擇城市';
+ },{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+}
+function requestGpsWeather(coords){
+ $('status').textContent='正在更新所在地天氣…';
+ var url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(coords[0])+'&longitude='+encodeURIComponent(coords[1])+'&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+ var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;
+ x.onload=function(){if(x.status!==200){$('status').textContent='天氣服務回應 '+x.status;return}try{var d=JSON.parse(x.responseText),c=d.current;$('temp').textContent=Math.round(c.temperature_2m)+'°';$('desc').textContent=codes[c.weather_code]||'天氣狀況 '+c.weather_code;$('feels').textContent='體感溫度：'+Math.round(c.apparent_temperature)+'°C';$('range').textContent='最高 '+Math.round(d.daily.temperature_2m_max[0])+'° / 最低 '+Math.round(d.daily.temperature_2m_min[0])+'°';$('status').textContent='GPS 天氣 API 更新：'+apiTime()}catch(e){$('status').textContent='天氣資料解析失敗'}};
+ x.onerror=function(){$('status').textContent='天氣連線失敗，請確認 HTTPS'};x.ontimeout=function(){$('status').textContent='天氣連線逾時'};x.send();
+}
+$('locate').onclick=locate;$('refresh').onclick=function(){if($('city').value==='gps'&&gpsCoords)requestGpsWeather(gpsCoords);else weather()};$('city').onchange=function(){if($('city').value==='gps')locate();else weather()};weather();setInterval(function(){if($('city').value==='gps'&&gpsCoords)requestGpsWeather(gpsCoords);else weather()},1800000)})();
+</script></body></html>
